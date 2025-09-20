@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="container">
+    <div class="content">
+      <img src="https://i.pinimg.com/originals/d3/d1/75/d3d175e560ae133f1ed5cd4ec173751a.png" alt="pin logo" class="img1" />
+
+      <p class="header">Create Account</p>
+
+      <% if (newErr && newErr.length > 0) { %>
+      <p class="error"> <%= newErr[0] %></p>
+      <% } %>
+
+
+      <form action="/register" method="post">
+        <input type="email" placeholder="Email" name="email" class="detail" /><br />
+        <input type="username" placeholder="Username" name="username" class="detail" /><br />
+        <span id="availability-message"></span>
+        <input type="fullname" placeholder="Fullname" name="fullname" class="detail" /><br />
+        <input type="password" placeholder="Password" name="password" class="detail" />
+        <input type="submit" class="btn int" value="Sign Up">
+      </form>
+
+
+
+      <footer>
+        <p>
+          By continuing, you agree to Pinterest's
+          <b>Terms of Service, Privacy policy.</b>
+        </p>
+        <hr />
+        <a href="/">Already on Pinterest? Sign In</a>
+      </footer>
+      </footer>
+    </div>
+  </div>
+
+</body>
+
+<script>
+  const signUpForm = document.querySelector("form[action='/register']");
+  const signUpButton = signUpForm.querySelector(".int");
+
+  signUpForm.addEventListener("input", function() {
+    const inputs = signUpForm.querySelectorAll(".detail");
+    const allFieldsFilled = Array.from(inputs).every(input => input.value.trim() !== '');
+
+    if (allFieldsFilled) {
+      signUpButton.removeAttribute("disabled");
+    } else {
+      signUpButton.setAttribute("disabled", "disabled");
+    }
+  });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+  const usernameInput = document.querySelector('input[name="username"]');
+  const availabilityMessage = document.getElementById('availability-message');
+
+  usernameInput.addEventListener('input', async function() {
+    const username = usernameInput.value.trim();
+    if (username === '') {
+      availabilityMessage.textContent = '';
+      availabilityMessage.innerHTML = '';
+      return;
+    }
+
+    const response = await fetch(`/check-username/${username}`);
+    const data = await response.json();
+
+    if (data.available) {
+      availabilityMessage.textContent = 'Username is available';
+    } else {
+      availabilityMessage.textContent = 'Username is not available';
+    }
+
+    availabilityMessage.innerHTML += '<br>';
+
+  });
+</script>
+
+
+
+</html>

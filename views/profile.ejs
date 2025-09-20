@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="/stylesheets/profile.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.6.0/fonts/remixicon.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+<body>
+  <div class="alert-container">
+    <% if (uploadError && uploadError.length > 0) { %>
+    <div class="alert alert-danger" role="alert">
+      <%= uploadError[0] %>
+      <span class="close-icon" onclick="this.parentElement.style.display='none'"> <i class="ri-close-line"></i>
+      </span>
+
+    </div>
+    <% } %>
+
+    <% if (coverError && coverError.length > 0) { %>
+    <div class="alert alert-danger" role="alert">
+      <%= coverError[0] %>
+      <span class="close-icon" onclick="this.parentElement.style.display='none'"> <i class="ri-close-line"></i>
+      </span>
+    </div>
+    <% } %>
+
+    <% if (dpError && dpError.length > 0) { %>
+    <div class="alert alert-danger" role="alert">
+      <%= dpError[0] %>
+      <span class="close-icon" onclick="this.parentElement.style.display='none'"> <i class="ri-close-line"></i>
+      </span>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="maincontainer">
+    <div id="phone">
+      <div id="screen">
+        <form action="/cover" hidden method="post" enctype="multipart/form-data" class="coverForm" data-target="cover">
+          <input type="file" name="file" class="fileInput coverFileInput">
+        </form>
+
+        <div id="cover" style="background-image: url('<%= user.cover ? `/images/uploads/${user.cover}` : `/images/default-cover.jpg` %>');">
+          <div id="coverbtn" class="editCover"> <i class="ri-pencil-line"></i> Change Cover</div>
+        </div>
+
+        <div id="content">
+          <form action="/dppic" hidden method="post" enctype="multipart/form-data" class="dpForm" data-target="dp">
+            <input type="file" name="file" class="fileInput dpFileInput">
+          </form>
+          <div id="dpbtn" class="editCover"><i class="ri-pencil-line" id="editdp"></i></div>
+          <img id="user-avatar" width="120" height="120" src="<%= user.dp ? `/images/uploads/${user.dp}` : '/images/default-dp.jpg' %>" alt="dp">
+          <p id="user-name"> <%= user.fullname %> </p>
+          <p id="user-location"><%= user.email %></p>
+          <p id="user-description">@<%= user.username %></p>
+          <div id="user-general-values">
+            <p>
+              <span><%= user.posts.length %></span>
+              <span>Posts</span>
+            </p>
+            <div class="line"></div>
+            <p>
+              <span>531</span>
+              <span>Followers</span>
+            </p>
+            <div class="line"></div>
+            <p>
+              <span>123</span>
+              <span>Following</span>
+            </p>
+          </div>
+
+          <div class="button">
+            <p id="follow-btn" class="add">Add Post</p>
+            <a href="/logout">
+              <p id="follow-btn">logout</p>
+            </a>
+            <a href="/feed">
+              <p id="follow-btn">Feeds Page</p>
+            </a>
+          </div>
+
+
+        </div>
+      </div>
+    </div>
+
+    <div class="userposts">
+      <div class="section">
+        <div class="upload">
+          <form action="/upload" method="post" enctype="multipart/form-data">
+            <input type="text" name="text" id="text" placeholder="Caption">
+            <input type="file" name="file">
+            <input type="submit">
+          </form>
+          <button id="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards" style="min-height: 100px;">
+
+      <div class="card-container" style="display: flex; flex-wrap: wrap;">
+
+        <% let postarray = [...user.posts].reverse() %>
+        <% postarray.forEach((post) => { %>
+        <div class="card" style="width: calc(25% - 20px);margin: 10px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; cursor: pointer;">
+          <img class="card-img-top" src="/images/uploads/<%= post.image %>" alt="image">
+          <div class="card-body">
+            <p class="card-text"> <%= post.text %> </p>
+            <p class="card-text"><b><%= post.likes.length %> Likes</b></p>
+          </div>
+          <button class="delete-button" data-post-id="<%= post._id %>"><i class="ri-delete-bin-line"></i></button>
+
+        </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('coverbtn').addEventListener('click', function() {
+      document.querySelector('.coverFileInput').click();
+    });
+
+    document.querySelector('.coverFileInput').addEventListener('change', function() {
+      document.querySelector('.coverForm').submit();
+    });
+
+    document.getElementById('dpbtn').addEventListener('click', function() {
+      document.querySelector('.dpFileInput').click();
+    });
+
+    document.querySelector('.dpFileInput').addEventListener('change', function() {
+      document.querySelector('.dpForm').submit();
+    });
+
+
+    document.getElementById('follow-btn').addEventListener('click', function() {
+      document.querySelector('.userposts').style.display = 'block';
+      document.querySelector('#phone').style.opacity = '.5';
+      document.querySelector('.cards').style.opacity = '.5';
+    });
+
+    document.getElementById('cancel').addEventListener('click', function() {
+      document.querySelector('.userposts').style.display = 'none';
+      document.querySelector('#phone').style.opacity = '1';
+      document.querySelector('.cards').style.opacity = '1';
+    });
+
+
+
+
+    const deleteButtons = document.querySelectorAll(".delete-button");
+
+    deleteButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const postId = button.getAttribute("data-post-id");
+
+        const response = await fetch("/delete-post", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            postId
+          }),
+        });
+
+        const result = await response.json();
+        const alertContainer = document.querySelector('.alert-container');
+        const alertElement = document.createElement('div');
+        alertElement.className = `alert alert-${result.success ? 'success' : 'danger'}`;
+        alertElement.innerHTML = result.message;
+        alertElement.innerHTML += '<span class="close-icon" onclick="this.parentElement.style.display=\'none\'"><i class="ri-close-line"></i></span>';
+        alertContainer.appendChild(alertElement);
+
+        const previousURL = document.referrer || '/profile';
+        window.location.href = previousURL;
+
+      });
+    });
+  </script>
+
+
+
+
+</body>
+
+</html>

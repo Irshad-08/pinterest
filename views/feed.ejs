@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="/stylesheets/feed.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.6.0/remixicon.css" integrity="sha512-GL7EM8Lf8kU23I3kTio2kRWt8YRDVIQcSZjRVtVRfk05kB/QvkyafuTC94Ev0X6qk7Z0r5s06c1lsP1p/ezDYw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid" style="display: flex; flex-direction: row; justify-content: space-between; border-top: 2px solid #721c24; border-bottom: 2px solid #721c24; padding-right: 0;">
+      <a class="navbar-brand" href="#" style="font-weight: 500; ">Feeds Page</a>
+
+      <div class="collapse navbar-collapse" id="navbarNav" style="background-color: #721c24; justify-content: end; padding-right: 3%;">
+        <ul class="navbar-nav">
+          <li class=" nav-item">
+            <a class="nav-link" href="/feed" style="color: #fff;">All Feeds</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/profile" style="color: #fff;">Profile</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/myposts" style="color: #fff;">My Posts</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/logout" style="color: #fff;">logout</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+  <div class="feed-container">
+    <% posts.forEach((post, index) => { %>
+    <div class="post-card" data-post-id="<%= post._id %>">
+      <img src="/images/uploads/<%= post.image %>" alt="post-image">
+      <p class="card-text"><%= post.text %> </p>
+      <p class="username">
+        <b>by <a style="color: black; text-decoration: none; text-transform: capitalize;" href="/userprofile/<%= post.user.username %>">@<%= post.user.username %></a></b>
+      </p>
+
+      <button class="like-btn" data-post-id="<%= post._id %>" data-is-liked="<%= post.isLikedByCurrentUser %>">
+        <% if (post.isLikedByCurrentUser) { %>
+        <i class="ri-heart-fill" style="color: red;"></i>
+        <% } else { %>
+        <i class="ri-heart-line"></i>
+        <% } %>
+      </button>
+
+
+
+
+      <p class="like-count"><%= post.likes.length %> Likes</p>
+    </div>
+    <% }); %>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+
+  <script>
+    const likeButtons = document.querySelectorAll(".like-btn");
+
+    likeButtons.forEach(button => {
+      button.addEventListener("click", async function() {
+        const postId = button.dataset.postId;
+        const isLiked = button.dataset.isLiked === 'true';
+
+        const response = await axios.post(`/like/${postId}`, {
+          isLiked
+        });
+        const likeCountElement = button.nextElementSibling;
+
+        if (response.data.isLiked) {
+          button.innerHTML = '<i class="ri-heart-fill" style="color: red;"></i>';
+        } else {
+          button.innerHTML = '<i class="ri-heart-line"></i>';
+        }
+
+        likeCountElement.textContent = `${response.data.likeCount} Likes`;
+
+      });
+    });
+  </script>
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+</body>
+
+</html>
